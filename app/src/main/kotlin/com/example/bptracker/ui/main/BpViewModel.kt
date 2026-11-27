@@ -212,6 +212,10 @@ class BpViewModel(
         }
     }
 
+    fun acceptMedicalDisclaimer() {
+        repository.acceptMedicalDisclaimer()
+    }
+
     fun consumeStatusMessage() {
         statusMessageFlow.value = null
     }

@@ -1,7 +1,9 @@
 package com.example.bptracker.ui.screens
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -88,6 +90,7 @@ fun SettingsScreen(
     var showMorningTimePicker by remember { mutableStateOf(false) }
     var showEveningTimePicker by remember { mutableStateOf(false) }
     var showClearConfirmation by remember { mutableStateOf(false) }
+    var showDisclaimerDialog by remember { mutableStateOf(false) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -519,6 +522,64 @@ fun SettingsScreen(
                 }
             }
         }
+
+        // 6. Medical Disclaimer & Privacy Policy (Required for Google Play Health Apps)
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Medical Disclaimer & Privacy Policy",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "• Not a Measuring Device: This app logs readings manually from an external blood pressure monitor cuff and does not measure blood pressure by itself.\n" +
+                            "• Informational Only: AHA/ACC, ESC/ESH, and WHO/ISH classifications are provided for educational reference and do not replace professional medical advice, diagnosis, or treatment.\n" +
+                            "• 100% On-Device Privacy: All logged readings, pulse, and weight records are stored locally in your phone's SQLite database and are never uploaded to external servers.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        FilledTonalButton(
+                            onClick = { showDisclaimerDialog = true },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Medical Notice", maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/radhouaneV12/blood-pressure-tracker/blob/main/PRIVACY_POLICY.md")
+                                )
+                                runCatching { context.startActivity(intent) }
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Privacy Policy", maxLines = 1, softWrap = false)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDisclaimerDialog) {
+        MedicalDisclaimerDialog(
+            onAccept = { showDisclaimerDialog = false }
+        )
     }
 
     if (showMorningTimePicker) {
@@ -603,4 +664,44 @@ fun SettingsScreen(
             }
         )
     }
+}
+
+@Composable
+fun MedicalDisclaimerDialog(
+    onAccept: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onAccept,
+        title = {
+            Text(
+                text = "Medical Disclaimer & Privacy Notice",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "1. Personal Logging Tool Only: Blood Pressure Tracker does not measure blood pressure by itself. Always use a clinically validated external blood pressure monitor cuff to take measurements.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = "2. Not Medical Advice: Blood pressure classifications (AHA/ACC, ESC/ESH, WHO/ISH), Pulse Pressure, and Mean Arterial Pressure (MAP) are displayed for educational and informational tracking only. They do not constitute a medical diagnosis or treatment plan.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = "3. Consult Your Physician: Always consult a qualified healthcare professional before starting, stopping, or changing any medication or hypertension treatment. Seek immediate emergency care if you experience symptoms of a hypertensive crisis.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = "4. 100% Local Data Privacy: All health records you log remain privately stored on your device. No personal or medical data is transmitted to external servers.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onAccept) {
+                Text("I Understand & Agree", maxLines = 1, softWrap = false)
+            }
+        }
+    )
 }

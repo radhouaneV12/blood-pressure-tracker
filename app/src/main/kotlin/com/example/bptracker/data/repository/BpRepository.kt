@@ -123,6 +123,11 @@ class BpRepository private constructor(context: Context) {
         )
     }
 
+    fun acceptMedicalDisclaimer() {
+        prefs.edit().putBoolean(KEY_DISCLAIMER_ACCEPTED, true).apply()
+        _settings.value = _settings.value.copy(medicalDisclaimerAccepted = true)
+    }
+
     private fun loadSettings(): UserSettings {
         val guideline = runCatching {
             BpGuideline.valueOf(prefs.getString(KEY_GUIDELINE, BpGuideline.AHA_ACC.name)!!)
@@ -145,7 +150,8 @@ class BpRepository private constructor(context: Context) {
             morningReminderMinute = prefs.getInt(KEY_MORNING_MINUTE, 0),
             eveningReminderEnabled = prefs.getBoolean(KEY_EVENING_ENABLED, false),
             eveningReminderHour = prefs.getInt(KEY_EVENING_HOUR, 20),
-            eveningReminderMinute = prefs.getInt(KEY_EVENING_MINUTE, 0)
+            eveningReminderMinute = prefs.getInt(KEY_EVENING_MINUTE, 0),
+            medicalDisclaimerAccepted = prefs.getBoolean(KEY_DISCLAIMER_ACCEPTED, false)
         )
     }
 
@@ -226,6 +232,7 @@ class BpRepository private constructor(context: Context) {
         private const val KEY_EVENING_ENABLED = "evening_reminder_enabled"
         private const val KEY_EVENING_HOUR = "evening_reminder_hour"
         private const val KEY_EVENING_MINUTE = "evening_reminder_minute"
+        private const val KEY_DISCLAIMER_ACCEPTED = "medical_disclaimer_accepted"
 
         @Volatile
         private var INSTANCE: BpRepository? = null

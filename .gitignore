@@ -11,6 +11,10 @@
 /build
 /app/build
 *.apk
+*.aab
+*.jks
+keystore/
+keystore.properties
 /captures
 .externalNativeBuild
 .cxx

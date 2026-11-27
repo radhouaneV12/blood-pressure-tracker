@@ -202,5 +202,6 @@ data class UserSettings(
     val morningReminderMinute: Int = 0,
     val eveningReminderEnabled: Boolean = false,
     val eveningReminderHour: Int = 20,
-    val eveningReminderMinute: Int = 0
+    val eveningReminderMinute: Int = 0,
+    val medicalDisclaimerAccepted: Boolean = false
 )

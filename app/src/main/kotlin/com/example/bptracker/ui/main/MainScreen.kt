@@ -85,6 +85,7 @@ fun MainScreen(
         onImportCsvRecords = bpViewModel::importCsvRecords,
         onLoadSampleData = { bpViewModel.loadSampleData(60) },
         onClearAllData = bpViewModel::clearAllData,
+        onAcceptMedicalDisclaimer = bpViewModel::acceptMedicalDisclaimer,
         onConsumeStatusMessage = bpViewModel::consumeStatusMessage,
         modifier = modifier
     )
@@ -111,6 +112,7 @@ fun BpTrackerAppContent(
     onImportCsvRecords: (List<BloodPressureRecord>) -> Unit,
     onLoadSampleData: () -> Unit,
     onClearAllData: () -> Unit,
+    onAcceptMedicalDisclaimer: () -> Unit = {},
     onConsumeStatusMessage: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -313,6 +315,12 @@ fun BpTrackerAppContent(
                 showAddEditDialog = false
                 editingRecord = null
             }
+        )
+    }
+
+    if (!uiState.settings.medicalDisclaimerAccepted) {
+        com.example.bptracker.ui.screens.MedicalDisclaimerDialog(
+            onAccept = onAcceptMedicalDisclaimer
         )
     }
 }
